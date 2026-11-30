@@ -5,22 +5,16 @@
   <title>Briefing</title>
   <style>
     html, body { margin: 0; height: 100%; overflow: hidden; background: #0b0d10; }
-    iframe { border: 0; position: absolute; top: 0; left: 0; transform-origin: 0 0; }
+    iframe {
+      border: 0;
+      width: 166.67vw;    /* 100 / 0.6 */
+      height: 166.67vh;   /* 100 / 0.6 */
+      transform: scale(0.6);
+      transform-origin: 0 0;
+    }
   </style>
 </head>
 <body>
-  <iframe id="f" src="/"></iframe>
-  <script>
-    var VW = 2400; // chiều rộng ảo của trang (px)
-    function fit() {
-      var s = window.innerWidth / VW;
-      var f = document.getElementById('f');
-      f.style.width = VW + 'px';
-      f.style.height = (window.innerHeight / s) + 'px';
-      f.style.transform = 'scale(' + s + ')';
-    }
-    window.addEventListener('resize', fit);
-    fit();
-  </script>
+  <iframe src="/"></iframe>
 </body>
 </html>
