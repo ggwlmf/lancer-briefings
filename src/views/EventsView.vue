@@ -76,18 +76,23 @@ export default {
 .combat-logs {
 	--log-line: rgb(125 187 187 / 35%);
 	--combat-inset: 1.5rem;
-
-	/* Ép chiều rộng và chiều cao theo màn hình, trừ đi phần Header (95px) và Sidebar (90px) */
-	width: calc(100vw - 90px);
-	height: calc(100vh - 95px);
-	padding: 2rem 3rem; /* Tạo khoảng đệm cho đẹp giống các trang khác */
+	
+	/* Dùng Fixed để ép component tràn viền, không phụ thuộc thẻ cha */
+	position: fixed;
+	top: 95px;     /* Bằng chiều cao Header */
+	left: 90px;    /* Bằng chiều rộng Sidebar */
+	right: 0;
+	bottom: 0;
+	
+	padding: 2rem 3rem; /* Tạo khoảng đệm vừa vặn */
 	box-sizing: border-box;
+	z-index: 100; /* Đảm bảo nằm trên cùng */
 	
 	display: flex;
 	flex-direction: column;
 	color: var(--text-location);
 	font-family: "Titillium Web", sans-serif;
-	overflow: hidden; /* Chặn thanh cuộn tổng */
+	overflow: hidden;
 }
 
 .logs-heading {
@@ -144,13 +149,13 @@ export default {
 .combat-layout {
 	display: flex;
 	gap: 2rem;
-	flex: 1; /* Tự động giãn lấp đầy phần còn lại */
+	flex: 1; /* Tự động giãn lấp đầy không gian còn lại */
 	min-height: 0; 
 }
 
 /* ===== CỘT TRÁI: DANH SÁCH ===== */
 .combat-list {
-	flex: 0 0 380px; /* Cột trái rộng cố định 380px */
+	flex: 0 0 380px;
 	display: flex;
 	flex-direction: column;
 	gap: 1.2rem;
