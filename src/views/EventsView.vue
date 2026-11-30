@@ -62,7 +62,6 @@ export default {
 		return { selectedSlug: null };
 	},
 	computed: {
-		// Fallback thông minh: Nếu chưa click thì mặc định chọn cái đầu tiên
 		activeSlug() {
 			return this.selectedSlug ?? (this.events[0]?.slug ?? null);
 		},
@@ -76,21 +75,19 @@ export default {
 <style scoped>
 .combat-logs {
 	--log-line: rgb(125 187 187 / 35%);
-	--combat-inset: 1.25rem;
-	
-	/* Chỉ dùng max-width để không bị tràn màn hình, không set height cứng */
-	width: 100%;
-	max-width: 1400px;
-	padding: 30px 40px; /* Khoảng đệm vừa phải giống các section khác */
+	--combat-inset: 1.5rem;
+
+	/* Ép chiều rộng và chiều cao theo màn hình, trừ đi phần Header (95px) và Sidebar (90px) */
+	width: calc(100vw - 90px);
+	height: calc(100vh - 95px);
+	padding: 2rem 3rem; /* Tạo khoảng đệm cho đẹp giống các trang khác */
 	box-sizing: border-box;
 	
 	display: flex;
 	flex-direction: column;
 	color: var(--text-location);
 	font-family: "Titillium Web", sans-serif;
-	
-	/* Chiều cao linh hoạt dựa trên màn hình Foundry trừ đi phần Header */
-	max-height: calc(100vh - 180px);
+	overflow: hidden; /* Chặn thanh cuộn tổng */
 }
 
 .logs-heading {
@@ -98,7 +95,7 @@ export default {
 	flex-wrap: wrap;
 	align-items: center;
 	gap: 0.75rem 1.25rem;
-	margin-bottom: 1rem;
+	margin-bottom: 1.5rem;
 	flex-shrink: 0;
 }
 
@@ -146,17 +143,17 @@ export default {
 /* ===== LAYOUT CHÍNH ===== */
 .combat-layout {
 	display: flex;
-	gap: 1.5rem;
-	flex: 1; /* Tự giãn lấp đầy khoảng trống còn lại */
-	min-height: 0; /* Bắt buộc phải có để scroll hoạt động */
+	gap: 2rem;
+	flex: 1; /* Tự động giãn lấp đầy phần còn lại */
+	min-height: 0; 
 }
 
 /* ===== CỘT TRÁI: DANH SÁCH ===== */
 .combat-list {
-	flex: 0 0 360px;
+	flex: 0 0 380px; /* Cột trái rộng cố định 380px */
 	display: flex;
 	flex-direction: column;
-	gap: 1rem;
+	gap: 1.2rem;
 	overflow-y: auto;
 	padding-right: 0.5rem;
 	min-height: 0;
@@ -168,9 +165,9 @@ export default {
 	isolation: isolate;
 	display: block;
 	width: 100%;
-	min-height: 7.5rem;
+	min-height: 8rem;
 	overflow: hidden;
-	padding: 1.1rem calc(var(--combat-inset) + 1rem) 1.1rem var(--combat-inset);
+	padding: 1.2rem calc(var(--combat-inset) + 1rem) 1.2rem var(--combat-inset);
 	border: 1px solid var(--log-line);
 	border-top: 2px solid var(--log-line);
 	background: var(--secondary-color);
@@ -204,7 +201,7 @@ export default {
 	align-items: center;
 	margin-bottom: 0.85rem;
 	color: var(--primary-color);
-	font-size: 0.8rem;
+	font-size: 0.85rem;
 }
 
 .combat-meta span:last-child {
@@ -214,14 +211,14 @@ export default {
 
 .combat-location {
 	display: block;
-	font-size: 0.8rem;
+	font-size: 0.85rem;
 	color: var(--text-mission-title);
 }
 
 .combat-title {
 	display: block;
 	margin-top: 0.25rem;
-	font-size: clamp(1.25rem, 2vw, 1.7rem);
+	font-size: clamp(1.4rem, 2vw, 1.8rem);
 	line-height: 1.1;
 	letter-spacing: 0.035em;
 	position: relative;
@@ -232,7 +229,7 @@ export default {
 	position: absolute;
 	z-index: 0;
 	inset: auto -0.65rem -1.5rem auto;
-	width: 5.5rem;
+	width: 6rem;
 	filter: brightness(0) invert(1);
 	opacity: 0.05;
 	pointer-events: none;
@@ -240,7 +237,7 @@ export default {
 
 /* ===== CỘT PHẢI: CHI TIẾT ===== */
 .combat-detail {
-	flex: 1;
+	flex: 1; /* Tự động chiếm trọn phần không gian còn lại bên phải */
 	min-width: 0;
 	min-height: 0;
 	display: flex;
@@ -252,7 +249,7 @@ export default {
 }
 
 .detail-header {
-	padding: 1.5rem var(--combat-inset);
+	padding: 1.5rem var(--combat-inset) 1.5rem calc(var(--combat-inset) + 0.5rem);
 	border-bottom: 1px solid var(--log-line);
 	background: repeating-linear-gradient(135deg, transparent 0 12px, rgb(125 187 187 / 6%) 12px 13px);
 	flex-shrink: 0;
@@ -263,12 +260,12 @@ export default {
 	justify-content: space-between;
 	color: var(--primary-color);
 	margin-bottom: 0.5rem;
-	font-size: 0.8rem;
+	font-size: 0.85rem;
 }
 
 .detail-header h2 {
 	margin: 0;
-	font-size: clamp(1.6rem, 3vw, 2.6rem);
+	font-size: clamp(1.8rem, 3vw, 3rem);
 	line-height: 1.1;
 	color: var(--text-location);
 }
@@ -283,7 +280,7 @@ export default {
 /* Ghi đè style markdown */
 .detail-content :deep(.combat-brief) {
 	height: auto;
-	padding: 1.5rem var(--combat-inset) 2rem;
+	padding: 1.5rem var(--combat-inset) 2rem calc(var(--combat-inset) + 0.5rem);
 	border: 0;
 	line-height: 1.6;
 }
@@ -302,7 +299,7 @@ export default {
 }
 
 .detail-content :deep(.combat-brief p) {
-	margin: 0 0 0.75rem;
+	margin: 0 0 0.85rem;
 }
 
 .detail-content :deep(.combat-brief li + li) {
