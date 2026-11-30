@@ -13,6 +13,7 @@
 				</div>
 			</div>
 		</section>
+		
 		<section id="assignment" class="section-container" :style="{ 'animation-delay': animationDelay }">
 			<div class="section-header clipped-medium-backward">
 				<img src="/icons/deployable.svg" />
@@ -22,31 +23,33 @@
 				<vue-markdown-it :source="missionMarkdown" class="markdown" />
 			</div>
 		</section>
-		<div>
-		<section id="reserves" class="section-container" :style="{ 'animation-delay': animationDelay }">
-			<div class="section-header clipped-medium-backward">
-				<img src="/icons/squad.svg" />
-				<h1>Reserves</h1>
-			</div>
-			<div class="section-content-container">
-				<div class="reserves-list-container">
-					<Reserve v-for="item in reserves" :key="item.name" :reserve="item" :pilots="pilots" />
+
+		<!-- Đã thêm class cho div bọc ngoài để dễ CSS -->
+		<div class="side-panels-wrapper">
+			<section id="reserves" class="section-container" :style="{ 'animation-delay': animationDelay }">
+				<div class="section-header clipped-medium-backward">
+					<img src="/icons/squad.svg" />
+					<h1>Reserves</h1>
 				</div>
-			</div>
-		</section>
-		<section id="clocks" class="section-container" :style="{ 'animation-delay': animationDelay }">
-			<div class="section-header clipped-medium-backward">
-				<img src="/icons/protocol.svg" />
-				<h1>Clocks</h1>
-			</div>
-			<div class="section-content-container">
-				<div class="clocks-list-container">
-					<Clock v-for="item in clocks" :key="item.name" :clock="item" :animate="animate"
-						:animation-delay="clockAnimationDelay" />
+				<div class="section-content-container">
+					<div class="reserves-list-container">
+						<Reserve v-for="item in reserves" :key="item.name" :reserve="item" :pilots="pilots" />
+					</div>
 				</div>
-			</div>
-		</section>
-	</div>
+			</section>
+			<section id="clocks" class="section-container" :style="{ 'animation-delay': animationDelay }">
+				<div class="section-header clipped-medium-backward">
+					<img src="/icons/protocol.svg" />
+					<h1>Clocks</h1>
+				</div>
+				<div class="section-content-container">
+					<div class="clocks-list-container">
+						<Clock v-for="item in clocks" :key="item.name" :clock="item" :animate="animate"
+							:animation-delay="clockAnimationDelay" />
+					</div>
+				</div>
+			</section>
+		</div>
 	</div>
 </template>
 
@@ -145,3 +148,49 @@ export default {
 	},
 };
 </script>
+
+<style scoped>
+/* Ép toàn bộ khung Status phủ kín màn hình */
+.content-container {
+	position: fixed;
+	top: 95px;     /* Bằng chiều cao Header */
+	left: 90px;    /* Bằng chiều rộng Sidebar */
+	right: 0;
+	bottom: 0;
+	padding: 30px 40px; /* Khoảng đệm viền ngoài */
+	box-sizing: border-box;
+	
+	display: flex;
+	flex-direction: row; /* Xếp các cột ngang hàng */
+	gap: 30px;           /* Khoảng cách giữa các cột */
+	
+	overflow: auto;      /* Cho phép cuộn nếu màn hình quá nhỏ */
+	z-index: 100;
+}
+
+/* Xóa margin mặc định từ _base.css để các khối thẳng hàng */
+.content-container .section-container {
+	margin: 0 !important; 
+}
+
+/* Cột bên phải (Reserves & Clocks) xếp dọc */
+.side-panels-wrapper {
+	display: flex;
+	flex-direction: column;
+	gap: 30px;
+	height: 100%;
+}
+
+/* Tự động co giãn chiều cao cho các box để lấp đầy màn hình */
+.content-container section#missions,
+.content-container section#assignment {
+	height: calc(100vh - 155px); /* Trừ đi phần Header + Padding */
+	max-height: 714px;           /* Giới hạn chiều cao tối đa giống thiết kế gốc */
+}
+
+.content-container section#reserves,
+.content-container section#clocks {
+	flex: 1; /* Tự động chia đều không gian còn lại theo chiều dọc */
+	max-height: 342px;
+}
+</style>
