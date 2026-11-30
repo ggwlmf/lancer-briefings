@@ -24,7 +24,7 @@
 			</div>
 		</section>
 
-		<!-- Đã thêm class cho div bọc ngoài để dễ CSS -->
+		<!-- Thêm class side-panels-wrapper vào div bọc ngoài -->
 		<div class="side-panels-wrapper">
 			<section id="reserves" class="section-container" :style="{ 'animation-delay': animationDelay }">
 				<div class="section-header clipped-medium-backward">
@@ -69,34 +69,13 @@ export default {
 		Reserve,
 	},
 	props: {
-		animate: {
-			type: Boolean,
-			required: true,
-		},
-		initialSlug: {
-			type: String,
-			required: true,
-		},
-		missions: {
-			type: Array,
-			required: true,
-		},
-		events: {
-			type: Array,
-			required: true,
-		},
-		pilots: {
-			type: Array,
-			required: true,
-		},
-		clocks: {
-			type: Array,
-			required: true,
-		},
-		reserves: {
-			type: Array,
-			required: true,
-		},
+		animate: { type: Boolean, required: true },
+		initialSlug: { type: String, required: true },
+		missions: { type: Array, required: true },
+		events: { type: Array, required: true },
+		pilots: { type: Array, required: true },
+		clocks: { type: Array, required: true },
+		reserves: { type: Array, required: true },
 	},
 	data() {
 		return {
@@ -107,17 +86,14 @@ export default {
 			missionMarkdown: "",
 		};
 	},
-	computed: {},
 	created() {
 		this.setAnimate();
 		this.setClockAnimateDelay();
 	},
 	beforeUpdate() {
-		// initial set
 		this.selectMission(this.missionSlug);
 	},
 	mounted() {
-		// need to set on re-mount
 		if (this.missions.length > 0) {
 			this.selectMission(this.missions[0].slug);
 		}
@@ -150,47 +126,63 @@ export default {
 </script>
 
 <style scoped>
-/* Ép toàn bộ khung Status phủ kín màn hình */
-.content-container {
-	position: fixed;
-	top: 95px;     /* Bằng chiều cao Header */
-	left: 90px;    /* Bằng chiều rộng Sidebar */
-	right: 0;
-	bottom: 0;
-	padding: 30px 40px; /* Khoảng đệm viền ngoài */
-	box-sizing: border-box;
-	
-	display: flex;
-	flex-direction: row; /* Xếp các cột ngang hàng */
-	gap: 30px;           /* Khoảng cách giữa các cột */
-	
-	overflow: auto;      /* Cho phép cuộn nếu màn hình quá nhỏ */
+/* 1. Ép khung cha phủ kín màn hình Foundry */
+#status {
+	position: fixed !important;
+	top: 95px !important;
+	left: 90px !important;
+	right: 0 !important;
+	bottom: 0 !important;
 	z-index: 100;
+	
+	display: flex !important;
+	flex-direction: row !important;
+	gap: 30px;
+	padding: 30px 40px;
+	box-sizing: border-box;
+	background-color: transparent; /* Để lộ hình nền Vanta phía sau */
 }
 
-/* Xóa margin mặc định từ _base.css để các khối thẳng hàng */
-.content-container .section-container {
-	margin: 0 !important; 
+/* 2. Đè lại các class từ _base.css, bỏ margin và ép chiều cao 100% */
+#status section.section-container {
+	margin: 0 !important;
+	height: 100% !important;
+	max-height: calc(100vh - 155px) !important; /* Chiều cao tối đa trừ Header + Padding */
 }
 
-/* Cột bên phải (Reserves & Clocks) xếp dọc */
-.side-panels-wrapper {
+/* 3. Phân chia tỷ lệ chiều rộng (Flex-grow) thay vì cố định px */
+#status #missions {
+	flex: 1; /* Tự động giãn nở */
+	width: auto !important;
+	max-width: 400px; /* Không cho quá béo */
+}
+
+#status #assignment {
+	flex: 2; /* Chiếm không gian gấp đôi Mission Log */
+	width: auto !important;
+}
+
+#status .side-panels-wrapper {
 	display: flex;
 	flex-direction: column;
+	flex: 1;
+	width: auto !important;
+	max-width: 400px;
 	gap: 30px;
-	height: 100%;
 }
 
-/* Tự động co giãn chiều cao cho các box để lấp đầy màn hình */
-.content-container section#missions,
-.content-container section#assignment {
-	height: calc(100vh - 155px); /* Trừ đi phần Header + Padding */
-	max-height: 714px;           /* Giới hạn chiều cao tối đa giống thiết kế gốc */
+#status #reserves,
+#status #clocks {
+	flex: 1; /* Chia đều chiều cao trên dưới */
+	width: auto !important;
+	height: auto !important;
+	margin: 0 !important;
 }
 
-.content-container section#reserves,
-.content-container section#clocks {
-	flex: 1; /* Tự động chia đều không gian còn lại theo chiều dọc */
-	max-height: 342px;
+/* 4. Căn chỉnh lại phần nội dung bên trong để lấp đầy khối */
+#status .section-content-container {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
 }
 </style>
