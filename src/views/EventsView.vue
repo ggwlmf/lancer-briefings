@@ -1,3 +1,75 @@
+<template>
+	<main class="combat-logs" :class="{ 'combat-logs--animated': animate }">
+		<div class="logs-heading">
+			<div class="logs-title clipped-medium-backward">
+				<img src="/icons/events.svg" alt="" />
+				<h1>Combat Logs</h1>
+			</div>
+			<p class="logs-source">Learn to Play Lancer // 3 players</p>
+		</div>
+		<div v-if="events.length" class="combat-grid">
+			<article
+				v-for="(event, index) in events"
+				:key="event.slug"
+				class="combat-entry"
+				:class="{ 'is-expanded': openCombats[event.slug] }"
+				:aria-labelledby="`combat-${event.slug}`"
+			>
+				<h2>
+					<button
+						type="button"
+						class="combat-heading"
+						:aria-expanded="!!openCombats[event.slug]"
+						:aria-controls="`brief-${event.slug}`"
+						@click="openCombats[event.slug] = !openCombats[event.slug]"
+					>
+						<span class="combat-meta">
+							<span>Combat {{ String(index + 1).padStart(2, '0') }}</span>
+							<span>{{ event.time }}</span>
+						</span>
+						<span class="combat-location">{{ event.location }}</span>
+						<span :id="`combat-${event.slug}`" class="combat-title">{{ event.title }}</span>
+						<img v-if="event.thumbnail" :src="event.thumbnail" alt="" class="combat-mark" />
+						<span class="combat-chevron" aria-hidden="true"></span>
+					</button>
+				</h2>
+				<div
+					:id="`brief-${event.slug}`"
+					class="combat-panel"
+					:class="{ 'is-open': openCombats[event.slug] }"
+					:inert="openCombats[event.slug] ? null : ''"
+				>
+					<div class="combat-panel-inner">
+						<vue-markdown-it :source="event.content" class="markdown combat-brief" />
+					</div>
+				</div>
+			</article>
+		</div>
+	</main>
+</template>
+
+<script>
+import { VueMarkdownIt } from "@f3ve/vue-markdown-it";
+
+export default {
+	components: { VueMarkdownIt },
+	inheritAttrs: false,
+	props: {
+		animate: {
+			type: Boolean,
+			required: true,
+		},
+		events: {
+			type: Array,
+			required: true,
+		},
+	},
+	data() {
+		return { openCombats: {} };
+	},
+};
+</script>
+
 <style scoped>
 .combat-logs {
 	--log-line: rgb(125 187 187 / 35%);
@@ -54,12 +126,12 @@
 	color: var(--primary-color);
 }
 
-/* Chuyển sang Flexbox để dễ dàng kiểm soát chiều rộng */
+/* ========== GRID CHÍNH ========== */
 .combat-grid {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: flex-start;
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
 	gap: 1.25rem;
+	align-items: start;
 }
 
 .combat-entry {
@@ -68,22 +140,34 @@
 	border: 1px solid var(--log-line);
 	border-top: 2px solid var(--primary-color);
 	background: var(--secondary-color);
-	
-	/* Layout mặc định */
+
+	/* internal layout: mặc định dọc */
 	display: flex;
 	flex-direction: column;
-	flex: 1 1 calc(50% - 0.625rem);
-	max-width: calc(50% - 0.625rem);
-	transition: max-width 0.4s ease, flex-basis 0.4s ease;
 }
 
-/* Trạng thái mở rộng: Kéo dài sang phải */
+/* ========== KHI MỞ: CHIẾM TOÀN BỘ HÀNG ========== */
 .combat-entry.is-expanded {
-	flex: 1 1 100%;
-	max-width: 100%;
-	flex-direction: row; 
+	grid-column: 1 / -1;     /* kéo dài sang phải hết container */
+	flex-direction: row;      /* header trái, nội dung phải */
+	align-items: stretch;
 }
 
+.combat-entry.is-expanded .combat-heading {
+	flex: 0 0 340px;          /* header cố định bên trái */
+	width: 340px;
+	min-height: auto;
+	border-right: 1px solid var(--log-line);
+	border-bottom: none;
+	padding-bottom: 1.35rem;
+}
+
+.combat-entry.is-expanded .combat-panel {
+	flex: 1;
+	min-width: 0;
+}
+
+/* ========== HEADING ========== */
 .combat-heading {
 	position: relative;
 	isolation: isolate;
@@ -98,7 +182,6 @@
 	font: 1rem/1.35 "Titillium Web", sans-serif;
 	text-align: left;
 	cursor: pointer;
-	flex: 1; 
 }
 
 .combat-heading:hover,
@@ -109,15 +192,6 @@
 .combat-heading:focus-visible {
 	outline: 2px solid var(--primary-color);
 	outline-offset: -4px;
-}
-
-/* Khi mở rộng, cố định chiều rộng phần header bên trái */
-.combat-entry.is-expanded .combat-heading {
-	flex: 0 0 320px;
-	width: 320px;
-	border-right: 1px solid var(--log-line);
-	border-bottom: none;
-	min-height: auto;
 }
 
 .combat-meta {
@@ -183,14 +257,12 @@
 	transform: translateY(2px) rotate(225deg);
 }
 
-/* Phần hiển thị nội dung */
+/* ========== PANEL ========== */
 .combat-panel {
 	display: grid;
 	grid-template-rows: 0fr;
 	visibility: hidden;
 	transition: grid-template-rows 240ms ease, visibility 240ms;
-	flex: 1; 
-	min-width: 0;
 }
 
 .combat-panel.is-open {
@@ -203,22 +275,6 @@
 	overflow: hidden;
 }
 
-/* Hiệu ứng trượt nhẹ từ trái sang khi mở rộng */
-.combat-entry.is-expanded .combat-panel-inner {
-	animation: fadeInRight 0.4s ease-out forwards;
-}
-
-@keyframes fadeInRight {
-	from {
-		opacity: 0;
-		transform: translateX(-20px);
-	}
-	to {
-		opacity: 1;
-		transform: translateX(0);
-	}
-}
-
 .combat-entry :deep(.combat-brief) {
 	height: auto;
 	max-height: 40rem;
@@ -228,6 +284,10 @@
 	border: 0;
 	border-top: 1px solid var(--log-line);
 	line-height: 1.5;
+}
+
+.combat-entry.is-expanded :deep(.combat-brief) {
+	border-top: none;
 }
 
 .combat-entry :deep(.combat-brief h3) {
@@ -272,27 +332,22 @@
 	animation-delay: 0.08s;
 }
 
-/* Responsive cho màn hình nhỏ */
+/* ========== RESPONSIVE ========== */
 @media (max-width: 850px) {
-	.combat-entry {
-		flex: 1 1 100%;
-		max-width: 100%;
+	.combat-grid {
+		grid-template-columns: minmax(0, 1fr);
 	}
-	
-	/* Trên mobile trả lại layout dọc để tránh vỡ giao diện */
+
+	/* Trên mobile: khi mở vẫn xếp dọc để không bị bóp méo */
 	.combat-entry.is-expanded {
 		flex-direction: column;
 	}
-	
+
 	.combat-entry.is-expanded .combat-heading {
 		flex: none;
 		width: 100%;
 		border-right: none;
 		border-bottom: 1px solid var(--log-line);
-	}
-	
-	.combat-entry.is-expanded .combat-panel-inner {
-		animation: none;
 	}
 }
 
