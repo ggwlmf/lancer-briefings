@@ -9,7 +9,7 @@
 		</div>
 
 		<div v-if="events.length" class="combat-layout">
-			<!-- CỘT TRÁI: DANH SÁCH -->
+			<!-- CỘT TRÁI: DANH SÁCH COMBAT -->
 			<div class="combat-list" role="tablist" aria-label="Combat Logs">
 				<button
 					v-for="(event, index) in events"
@@ -62,7 +62,7 @@ export default {
 		return { selectedSlug: null };
 	},
 	computed: {
-		// Luôn fallback về combat đầu tiên nếu chưa chọn
+		// Fallback thông minh: Nếu chưa click thì mặc định chọn cái đầu tiên
 		activeSlug() {
 			return this.selectedSlug ?? (this.events[0]?.slug ?? null);
 		},
@@ -76,18 +76,21 @@ export default {
 <style scoped>
 .combat-logs {
 	--log-line: rgb(125 187 187 / 35%);
-	--combat-inset: 1.5rem;
+	--combat-inset: 1.25rem;
 	
-	/* Phủ kín container cha */
+	/* Chỉ dùng max-width để không bị tràn màn hình, không set height cứng */
 	width: 100%;
-	height: 100%;
-	padding: clamp(1rem, 2vw, 2rem);
+	max-width: 1400px;
+	padding: 30px 40px; /* Khoảng đệm vừa phải giống các section khác */
 	box-sizing: border-box;
 	
 	display: flex;
 	flex-direction: column;
 	color: var(--text-location);
 	font-family: "Titillium Web", sans-serif;
+	
+	/* Chiều cao linh hoạt dựa trên màn hình Foundry trừ đi phần Header */
+	max-height: calc(100vh - 180px);
 }
 
 .logs-heading {
@@ -140,17 +143,17 @@ export default {
 	color: var(--primary-color);
 }
 
-/* ===== LAYOUT ===== */
+/* ===== LAYOUT CHÍNH ===== */
 .combat-layout {
 	display: flex;
 	gap: 1.5rem;
-	flex: 1; /* Tự động giãn hết phần còn lại của màn hình */
-	min-height: 0; /* Bắt buộc để flex child có thể scroll độc lập */
+	flex: 1; /* Tự giãn lấp đầy khoảng trống còn lại */
+	min-height: 0; /* Bắt buộc phải có để scroll hoạt động */
 }
 
-/* ===== CỘT TRÁI ===== */
+/* ===== CỘT TRÁI: DANH SÁCH ===== */
 .combat-list {
-	flex: 0 0 380px; /* Cố định chiều rộng cột trái */
+	flex: 0 0 360px;
 	display: flex;
 	flex-direction: column;
 	gap: 1rem;
@@ -235,9 +238,9 @@ export default {
 	pointer-events: none;
 }
 
-/* ===== CỘT PHẢI ===== */
+/* ===== CỘT PHẢI: CHI TIẾT ===== */
 .combat-detail {
-	flex: 1; /* Tự động chiếm phần còn lại */
+	flex: 1;
 	min-width: 0;
 	min-height: 0;
 	display: flex;
@@ -342,7 +345,6 @@ export default {
 	.combat-layout {
 		flex-direction: column;
 	}
-
 	.combat-list {
 		flex: 0 0 auto;
 		max-height: 250px;
