@@ -7,28 +7,39 @@
 			</div>
 			<p class="logs-source">Learn to Play Lancer // 3 players</p>
 		</div>
-		<div v-if="selected" class="combat-layout">
-			<div class="combat-list">
-				<article v-for="(event, index) in events" :key="event.slug" class="combat-entry"
-					:class="{ 'is-selected': event.slug === selected.slug }">
-					<h2>
-						<button type="button" class="combat-heading" :aria-pressed="event.slug === selected.slug"
-							aria-controls="combat-detail" @click="selectedSlug = event.slug">
-							<span class="combat-meta">
-								<span>Combat {{ String(index + 1).padStart(2, '0') }}</span>
-								<span>{{ event.time }}</span>
-							</span>
-							<span class="combat-location">{{ event.location }}</span>
-							<span :id="`combat-${event.slug}`" class="combat-title">{{ event.title }}</span>
-							<img v-if="event.thumbnail" :src="event.thumbnail" alt="" class="combat-mark" />
-							<span class="combat-chevron" aria-hidden="true"></span>
-						</button>
-					</h2>
-				</article>
+
+		<div v-if="events.length" class="combat-layout">
+			<!-- CỘT TRÁI: DANH SÁCH COMBAT -->
+			<div class="combat-list" role="tablist" aria-label="Combat Logs">
+				<button v-for="(event, index) in events" :key="event.slug" type="button" class="combat-heading"
+					:class="{ 'is-active': selectedSlug === event.slug }" role="tab"
+					:aria-selected="selectedSlug === event.slug" @click="selectEvent(event.slug)">
+					<span class="combat-meta">
+						<span>Combat {{ String(index + 1).padStart(2, '0') }}</span>
+						<span>{{ event.time }}</span>
+					</span>
+					<span class="combat-location">{{ event.location }}</span>
+					<span class="combat-title">{{ event.title }}</span>
+					<img v-if="event.thumbnail" :src="event.thumbnail" alt="" class="combat-mark" />
+				</button>
 			</div>
-			<section id="combat-detail" class="combat-detail" :aria-labelledby="`combat-${selected.slug}`">
-				<vue-markdown-it :key="selected.slug" :source="selected.content" class="markdown combat-brief" />
-			</section>
+
+			<!-- CỘT PHẢI: CHI TIẾT COMBAT -->
+			<div v-if="activeEvent" class="combat-detail" role="tabpanel">
+				<div class="detail-header">
+					<div class="detail-meta-top">
+						<span>{{ activeEvent.location }}</span>
+						<span>{{ activeEvent.time }}</span>
+					</div>
+					<h2>{{ activeEvent.title }}</h2>
+				</div>
+				<div class="detail-content">
+					<vue-markdown-it :source="activeEvent.content" class="markdown combat-brief" />
+				</div>
+			</div>
+			<div v-else class="combat-detail empty-state">
+				<p>Chọn một Combat Log để xem chi tiết</p>
+			</div>
 		</div>
 	</main>
 </template>
@@ -50,12 +61,18 @@ export default {
 		},
 	},
 	data() {
-		return { selectedSlug: null };
+		return {
+			selectedSlug: this.events.length > 0 ? this.events[0].slug : null,
+		};
 	},
 	computed: {
-		// The first combat is shown until another one is picked.
-		selected() {
-			return this.events.find((event) => event.slug === this.selectedSlug) || this.events[0] || null;
+		activeEvent() {
+			return this.events.find((e) => e.slug === this.selectedSlug);
+		},
+	},
+	methods: {
+		selectEvent(slug) {
+			this.selectedSlug = slug;
 		},
 	},
 };
@@ -64,9 +81,12 @@ export default {
 <style scoped>
 .combat-logs {
 	--log-line: rgb(125 187 187 / 35%);
-	--combat-inset: 1.75rem;
 	width: min(92rem, calc(100vw - 114px));
-	margin: 3rem 0.75rem 2rem;
+	/* Giới hạn chiều cao để không tràn Foundry VTT */
+	height: calc(100vh - 120px);
+	display: flex;
+	flex-direction: column;
+	margin: clamp(1rem, 3vw, 3.125rem) 0.75rem 2rem;
 	color: var(--text-location);
 	font-family: "Titillium Web", sans-serif;
 }
@@ -77,6 +97,7 @@ export default {
 	align-items: center;
 	gap: 0.75rem 1.25rem;
 	margin-bottom: 0.75rem;
+	flex-shrink: 0;
 }
 
 .logs-title {
@@ -94,7 +115,8 @@ export default {
 }
 
 .logs-title h1,
-.combat-title {
+.combat-title,
+.detail-header h2 {
 	font-family: "Big Shoulders Display", sans-serif;
 	font-weight: 800;
 	text-transform: uppercase;
@@ -107,7 +129,8 @@ export default {
 
 .logs-source,
 .combat-meta,
-.combat-location {
+.combat-location,
+.detail-meta-top {
 	font-family: "Inconsolata", monospace;
 	font-weight: 700;
 	text-transform: uppercase;
@@ -118,34 +141,26 @@ export default {
 	color: var(--primary-color);
 }
 
-/* Fixed-height two-pane layout: list of combats on the left, selected brief on the right.
-   The height never depends on the brief length, so the page always fits the frame. */
+/* ===== LAYOUT CHÍNH ===== */
 .combat-layout {
-	display: grid;
-	grid-template-columns: minmax(16rem, 26rem) minmax(0, 1fr);
+	display: flex;
 	gap: 1.25rem;
-	height: 42rem;
+	flex: 1;
+	min-height: 0;
+	/* Cần thiết để flex child có thể scroll độc lập */
 }
 
+/* ===== CỘT TRÁI: DANH SÁCH ===== */
 .combat-list {
+	flex: 0 0 380px;
+	/* Chiều rộng cố định cho danh sách */
 	display: flex;
 	flex-direction: column;
-	gap: 1.25rem;
-	min-height: 0;
-	overflow-x: hidden;
+	gap: 1rem;
 	overflow-y: auto;
-}
-
-.combat-entry {
-	flex: none;
-	min-width: 0;
-	border: 1px solid var(--log-line);
-	border-top: 2px solid var(--primary-color);
-	background: var(--secondary-color);
-}
-
-.combat-entry.is-selected {
-	border-color: var(--primary-color);
+	padding-right: 0.5rem;
+	min-height: 0;
+	scrollbar-width: thin;
 }
 
 .combat-heading {
@@ -153,20 +168,28 @@ export default {
 	isolation: isolate;
 	display: block;
 	width: 100%;
-	min-height: 9rem;
+	min-height: 8rem;
 	overflow: hidden;
-	padding: 1.35rem calc(var(--combat-inset) + 2.5rem) 1.55rem var(--combat-inset);
-	border: 0;
-	background: repeating-linear-gradient(135deg, transparent 0 12px, rgb(125 187 187 / 6%) 12px 13px);
+	padding: 1.25rem calc(var(--combat-inset, 1rem) + 1rem) 1.25rem var(--combat-inset, 1rem);
+	border: 1px solid var(--log-line);
+	border-top: 2px solid var(--log-line);
+	background: var(--secondary-color);
 	color: inherit;
 	font: 1rem/1.35 "Titillium Web", sans-serif;
 	text-align: left;
 	cursor: pointer;
+	transition: all 0.2s ease-in-out;
 }
 
-.combat-heading:hover,
-.combat-heading[aria-pressed="true"] {
-	background-color: rgb(125 187 187 / 12%);
+.combat-heading:hover {
+	background-color: rgb(125 187 187 / 9%);
+	border-color: var(--primary-color);
+}
+
+.combat-heading.is-active {
+	background-color: rgb(125 187 187 / 15%);
+	border-top: 2px solid var(--primary-color);
+	border-left: 3px solid var(--primary-color);
 }
 
 .combat-heading:focus-visible {
@@ -179,8 +202,9 @@ export default {
 	flex-wrap: wrap;
 	gap: 0.5rem 0.8rem;
 	align-items: center;
-	margin-bottom: 1.5rem;
+	margin-bottom: 1rem;
 	color: var(--primary-color);
+	font-size: 0.85rem;
 }
 
 .combat-meta span:last-child {
@@ -197,135 +221,163 @@ export default {
 .combat-title {
 	display: block;
 	margin-top: 0.25rem;
-	font-size: 1.75rem;
+	font-size: clamp(1.3rem, 2vw, 1.8rem);
 	line-height: 1.1;
 	letter-spacing: 0.035em;
+	position: relative;
+	z-index: 1;
 }
 
 .combat-mark {
 	position: absolute;
-	z-index: -1;
+	z-index: 0;
 	inset: auto -0.65rem -1.8rem auto;
-	width: 8rem;
+	width: 6rem;
 	filter: brightness(0) invert(1);
-	opacity: 0.09;
+	opacity: 0.05;
+	pointer-events: none;
 }
 
-.combat-chevron {
-	position: absolute;
-	top: 1.25rem;
-	right: var(--combat-inset);
-	display: grid;
-	place-items: center;
-	width: 1.75rem;
-	height: 1.75rem;
-	border: 1px solid var(--log-line);
-	color: var(--primary-color);
-}
-
-.combat-chevron::before {
-	content: "";
-	width: 0.5rem;
-	height: 0.5rem;
-	border: solid currentColor;
-	border-width: 0 2px 2px 0;
-	transform: translateX(-2px) rotate(-45deg);
-}
-
-.combat-heading[aria-pressed="true"] .combat-chevron {
-	border-color: var(--primary-color);
-	background: rgb(125 187 187 / 18%);
-}
-
+/* ===== CỘT PHẢI: CHI TIẾT ===== */
 .combat-detail {
+	flex: 1;
+	min-width: 0;
 	display: flex;
 	flex-direction: column;
-	min-width: 0;
-	min-height: 0;
+	background: var(--secondary-color);
 	border: 1px solid var(--log-line);
 	border-top: 2px solid var(--primary-color);
-	background: var(--secondary-color);
+	animation: fadeIn 0.3s ease-out;
 }
 
-.combat-detail :deep(.combat-brief) {
-	flex: 1 1 0;
-	height: auto;
-	min-height: 0;
-	overflow-x: hidden;
+.detail-header {
+	padding: 1.5rem var(--combat-inset, 2rem);
+	border-bottom: 1px solid var(--log-line);
+	background: repeating-linear-gradient(135deg, transparent 0 12px, rgb(125 187 187 / 6%) 12px 13px);
+	flex-shrink: 0;
+}
+
+.detail-meta-top {
+	display: flex;
+	justify-content: space-between;
+	color: var(--primary-color);
+	margin-bottom: 0.5rem;
+	font-size: 0.85rem;
+}
+
+.detail-header h2 {
+	margin: 0;
+	font-size: clamp(1.8rem, 3vw, 2.8rem);
+	line-height: 1.1;
+	color: var(--text-location);
+}
+
+.detail-content {
+	flex: 1;
 	overflow-y: auto;
-	padding: 0.75rem var(--combat-inset) 1.65rem;
-	border: 0;
-	line-height: 1.5;
-	animation: combat-fade 240ms ease both;
+	padding: 0;
+	min-height: 0;
+	scrollbar-width: thin;
 }
 
-.combat-detail :deep(.combat-brief h3) {
-	margin: 1rem 0 0.35rem;
+/* Ghi đè style markdown cho khớp với layout mới */
+.detail-content :deep(.combat-brief) {
+	height: auto;
+	padding: 1.5rem var(--combat-inset, 2rem);
+	border: 0;
+	line-height: 1.6;
+}
+
+.detail-content :deep(.combat-brief h3) {
+	margin: 1.5rem 0 0.5rem;
 	color: var(--primary-color);
 	font-family: "Inconsolata", monospace;
-	font-size: 0.95rem;
+	font-size: 1rem;
 	letter-spacing: 0.12em;
 	text-transform: uppercase;
 }
 
-.combat-detail :deep(.combat-brief p) {
-	margin: 0 0 0.65rem;
+.detail-content :deep(.combat-brief p) {
+	margin: 0 0 0.85rem;
 }
 
-.combat-detail :deep(.combat-brief li + li) {
-	margin-top: 0.25rem;
+.detail-content :deep(.combat-brief li + li) {
+	margin-top: 0.35rem;
 }
 
-.combat-detail :deep(.combat-brief li strong) {
+.detail-content :deep(.combat-brief li strong) {
 	color: var(--primary-color);
 }
 
-.combat-detail :deep(.combat-brief blockquote) {
-	margin: 0.85rem 0 0;
-	padding: 0.65rem 0.85rem;
-	border-left: 2px solid var(--primary-color);
+.detail-content :deep(.combat-brief blockquote) {
+	margin: 1rem 0;
+	padding: 0.85rem 1rem;
+	border-left: 3px solid var(--primary-color);
 	background: rgb(125 187 187 / 9%);
 	color: inherit;
 	font-style: normal;
 }
 
-.combat-detail :deep(.combat-brief blockquote p) {
+.detail-content :deep(.combat-brief blockquote p) {
 	margin: 0;
 }
 
-@keyframes combat-fade {
+.empty-state {
+	align-items: center;
+	justify-content: center;
+	color: var(--text-mission-title);
+	font-family: "Inconsolata", monospace;
+	border-style: dashed;
+	opacity: 0.6;
+}
+
+/* ===== ANIMATIONS & RESPONSIVE ===== */
+.combat-logs--animated .combat-heading {
+	animation: slideInFromTopFade 0.4s ease-out both;
+}
+
+.combat-logs--animated .combat-heading:nth-child(2) {
+	animation-delay: 0.08s;
+}
+
+@keyframes fadeIn {
 	from {
 		opacity: 0;
+		transform: translateX(10px);
 	}
 
 	to {
 		opacity: 1;
+		transform: translateX(0);
 	}
-}
-
-.combat-logs--animated .combat-entry {
-	animation: slideInFromTopFade 0.4s ease-out both;
-}
-
-.combat-logs--animated .combat-entry:nth-child(2) {
-	animation-delay: 0.08s;
 }
 
 @media (max-width: 850px) {
 	.combat-layout {
-		grid-template-columns: minmax(0, 1fr);
-		grid-template-rows: auto minmax(0, 28rem);
-		height: auto;
+		flex-direction: column;
 	}
 
 	.combat-list {
-		overflow: visible;
+		flex: 0 0 auto;
+		max-height: 300px;
+		width: 100%;
+		padding-right: 0;
+	}
+
+	.combat-detail {
+		flex: 1;
 	}
 }
 
 @media (prefers-reduced-motion: reduce) {
-	.combat-detail :deep(.combat-brief),
-	.combat-logs--animated .combat-entry {
+
+	.combat-heading,
+	.combat-detail {
+		transition: none;
+		animation: none;
+	}
+
+	.combat-logs--animated .combat-heading {
 		animation: none;
 	}
 }
