@@ -10,16 +10,25 @@
 		<div v-if="events.length" class="combat-grid">
 			<article v-for="(event, index) in events" :key="event.slug" class="combat-entry"
 				:aria-labelledby="`combat-${event.slug}`">
-				<div class="combat-heading">
-					<div class="combat-meta">
-						<span>Combat {{ String(index + 1).padStart(2, '0') }}</span>
-						<span>{{ event.time }}</span>
+				<h2>
+					<button type="button" class="combat-heading" :aria-expanded="!!openCombats[event.slug]"
+						:aria-controls="`brief-${event.slug}`" @click="openCombats[event.slug] = !openCombats[event.slug]">
+						<span class="combat-meta">
+							<span>Combat {{ String(index + 1).padStart(2, '0') }}</span>
+							<span>{{ event.time }}</span>
+						</span>
+						<span class="combat-location">{{ event.location }}</span>
+						<span :id="`combat-${event.slug}`" class="combat-title">{{ event.title }}</span>
+						<img v-if="event.thumbnail" :src="event.thumbnail" alt="" class="combat-mark" />
+						<span class="combat-chevron" aria-hidden="true"></span>
+					</button>
+				</h2>
+				<div :id="`brief-${event.slug}`" class="combat-panel" :class="{ 'is-open': openCombats[event.slug] }"
+					:inert="openCombats[event.slug] ? null : ''">
+					<div class="combat-panel-inner">
+						<vue-markdown-it :source="event.content" class="markdown combat-brief" />
 					</div>
-					<p class="combat-location">{{ event.location }}</p>
-					<h2 :id="`combat-${event.slug}`">{{ event.title }}</h2>
-					<img v-if="event.thumbnail" :src="event.thumbnail" alt="" class="combat-mark" />
 				</div>
-				<vue-markdown-it :source="event.content" class="markdown combat-brief" />
 			</article>
 		</div>
 	</main>
@@ -41,14 +50,17 @@ export default {
 			required: true,
 		},
 	},
+	data() {
+		return { openCombats: {} };
+	},
 };
 </script>
 
 <style scoped>
 .combat-logs {
 	--log-line: rgb(125 187 187 / 35%);
-	width: min(82rem, calc(100vw - 122px));
-	margin: clamp(1rem, 3vw, 3.125rem) 1rem 2rem;
+	width: min(92rem, calc(100vw - 114px));
+	margin: clamp(1rem, 3vw, 3.125rem) 0.75rem 2rem;
 	color: var(--text-location);
 	font-family: "Titillium Web", sans-serif;
 }
@@ -76,7 +88,7 @@ export default {
 }
 
 .logs-title h1,
-.combat-heading h2 {
+.combat-title {
 	font-family: "Big Shoulders Display", sans-serif;
 	font-weight: 800;
 	text-transform: uppercase;
@@ -103,10 +115,12 @@ export default {
 .combat-grid {
 	display: grid;
 	grid-template-columns: repeat(2, minmax(0, 1fr));
-	gap: 1rem;
+	align-items: start;
+	gap: 1.25rem;
 }
 
 .combat-entry {
+	--combat-inset: clamp(0.9rem, 2.5vw, 2rem);
 	min-width: 0;
 	border: 1px solid var(--log-line);
 	border-top: 2px solid var(--primary-color);
@@ -116,10 +130,27 @@ export default {
 .combat-heading {
 	position: relative;
 	isolation: isolate;
+	display: block;
+	width: 100%;
+	min-height: 9rem;
 	overflow: hidden;
-	padding: 1.15rem clamp(0.8rem, 2.5vw, 1.75rem) 1.35rem;
-	border-bottom: 1px solid var(--log-line);
+	padding: 1.35rem calc(var(--combat-inset) + 2.5rem) 1.55rem var(--combat-inset);
+	border: 0;
 	background: repeating-linear-gradient(135deg, transparent 0 12px, rgb(125 187 187 / 6%) 12px 13px);
+	color: inherit;
+	font: 1rem/1.35 "Titillium Web", sans-serif;
+	text-align: left;
+	cursor: pointer;
+}
+
+.combat-heading:hover,
+.combat-heading[aria-expanded="true"] {
+	background-color: rgb(125 187 187 / 9%);
+}
+
+.combat-heading:focus-visible {
+	outline: 2px solid var(--primary-color);
+	outline-offset: -4px;
 }
 
 .combat-meta {
@@ -137,11 +168,13 @@ export default {
 }
 
 .combat-location {
+	display: block;
 	font-size: 0.85rem;
 	color: var(--text-mission-title);
 }
 
-.combat-heading h2 {
+.combat-title {
+	display: block;
 	margin-top: 0.25rem;
 	font-size: clamp(1.5rem, 2.5vw, 2.4rem);
 	line-height: 1.1;
@@ -157,10 +190,54 @@ export default {
 	opacity: 0.09;
 }
 
+.combat-chevron {
+	position: absolute;
+	top: 1.25rem;
+	right: var(--combat-inset);
+	display: grid;
+	place-items: center;
+	width: 1.75rem;
+	height: 1.75rem;
+	border: 1px solid var(--log-line);
+	color: var(--primary-color);
+}
+
+.combat-chevron::before {
+	content: "";
+	width: 0.5rem;
+	height: 0.5rem;
+	border: solid currentColor;
+	border-width: 0 2px 2px 0;
+	transform: translateY(-2px) rotate(45deg);
+	transition: transform 240ms ease;
+}
+
+.combat-heading[aria-expanded="true"] .combat-chevron::before {
+	transform: translateY(2px) rotate(225deg);
+}
+
+.combat-panel {
+	display: grid;
+	grid-template-rows: 0fr;
+	visibility: hidden;
+	transition: grid-template-rows 240ms ease, visibility 240ms;
+}
+
+.combat-panel.is-open {
+	grid-template-rows: 1fr;
+	visibility: visible;
+}
+
+.combat-panel-inner {
+	min-height: 0;
+	overflow: hidden;
+}
+
 .combat-entry :deep(.combat-brief) {
 	height: auto;
-	padding: 0.75rem clamp(0.8rem, 2.5vw, 1.75rem) 1.5rem;
+	padding: 0.75rem var(--combat-inset) 1.65rem;
 	border: 0;
+	border-top: 1px solid var(--log-line);
 	line-height: 1.5;
 }
 
@@ -177,6 +254,27 @@ export default {
 	margin: 0 0 0.65rem;
 }
 
+.combat-entry :deep(.combat-brief li + li) {
+	margin-top: 0.25rem;
+}
+
+.combat-entry :deep(.combat-brief li strong) {
+	color: var(--primary-color);
+}
+
+.combat-entry :deep(.combat-brief blockquote) {
+	margin: 0.85rem 0 0;
+	padding: 0.65rem 0.85rem;
+	border-left: 2px solid var(--primary-color);
+	background: rgb(125 187 187 / 9%);
+	color: inherit;
+	font-style: normal;
+}
+
+.combat-entry :deep(.combat-brief blockquote p) {
+	margin: 0;
+}
+
 .combat-logs--animated .combat-entry {
 	animation: slideInFromTopFade 0.4s ease-out both;
 }
@@ -188,6 +286,17 @@ export default {
 @media (max-width: 850px) {
 	.combat-grid {
 		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.combat-panel,
+	.combat-chevron::before {
+		transition: none;
+	}
+
+	.combat-logs--animated .combat-entry {
+		animation: none;
 	}
 }
 </style>
