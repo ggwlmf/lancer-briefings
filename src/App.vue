@@ -52,13 +52,10 @@ export default {
 	created() {
 		this.setTitleFavicon(Config.defaultTitle + " MISSION BRIEFING", Config.icon);
 		this.importMissions(import.meta.glob("@/assets/missions/*.md", { query: '?raw', import: 'default' }));
-		this.importEvents(import.meta.glob("@/assets/events/*.md", { query: '?raw', import: 'default' }));
+		this.importEvents(import.meta.glob("@/assets/events/*.md", { query: '?raw', import: 'default', eager: true }));
 		this.importClocks(import.meta.glob("@/assets/clocks/*.json"));
 		this.importReserves(import.meta.glob("@/assets/reserves/*.json"));
 		this.importPilots(import.meta.glob("@/assets/pilots/*.json"));
-	},
-	mounted() {
-		this.$router.push("/status");
 	},
 	methods: {
 		setTitleFavicon(title, favicon) {
@@ -84,19 +81,13 @@ export default {
 				return b["slug"] - a["slug"];
 			})
 		},
-		async importEvents(files) {
-			let filePromises = Object.keys(files).map(path => files[path]());
-			let fileContents = await Promise.all(filePromises);
-			fileContents.forEach(content => {
-				let event = {};
-				event["title"] = content.split("\n")[0];
-				event["location"] = content.split("\n")[1];
-				event["time"] = content.split("\n")[2];
-				event["thumbnail"] = content.split("\n")[3];
-				event["content"] = content.split("\n").splice(4).join("\n");
-				this.events = [...this.events, event];
+		importEvents(files) {
+			const eventFiles = Object.keys(files).sort();
+			this.events = eventFiles.map(path => {
+				const [title, location, time, thumbnail, ...body] = files[path].split(/\r?\n/);
+				const slug = path.split("/").pop().replace(/\.md$/, "");
+				return { slug, title, location, time, thumbnail, content: body.join("\n") };
 			});
-			this.events = this.events.reverse();
 		},
 		async importClocks(files) {
 			let filePromises = Object.keys(files).map(path => files[path]());

@@ -30,7 +30,7 @@ const routes = [
 		name: "Events",
 		component: Events,
 		props: true,
-		meta: { title: `${DEFAULT_TITLE} EVENTS LOG` },
+		meta: { title: `${DEFAULT_TITLE} COMBAT LOGS` },
 	},
 ];
 
