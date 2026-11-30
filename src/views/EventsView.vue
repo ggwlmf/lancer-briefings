@@ -235,6 +235,10 @@ export default {
 
 .combat-entry :deep(.combat-brief) {
 	height: auto;
+	/* Keep the page within the 1080px design height: long briefs scroll inside their own box */
+	max-height: 40rem;
+	overflow-x: hidden;
+	overflow-y: auto;
 	padding: 0.75rem var(--combat-inset) 1.65rem;
 	border: 0;
 	border-top: 1px solid var(--log-line);
