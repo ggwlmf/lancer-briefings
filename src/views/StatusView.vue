@@ -125,11 +125,13 @@ export default {
 </script>
 
 <style scoped>
-/* 1. PHÁ VỠ GIỚI HẠN THẺ CHA - ÉP PHỦ KÍN MÀN HÌNH */
+/* ========================================= */
+/* 1. LAYOUT PHỦ KÍN MÀN HÌNH                */
+/* ========================================= */
 #status.status-layout {
 	position: fixed !important;
-	top: 95px !important;     /* Bằng chiều cao Header */
-	left: 90px !important;    /* Bằng chiều rộng Sidebar */
+	top: 95px !important;
+	left: 90px !important;
 	right: 0 !important;
 	bottom: 0 !important;
 	width: auto !important;
@@ -139,15 +141,13 @@ export default {
 	box-sizing: border-box !important;
 	z-index: 1000 !important;
 	
-	/* Dùng Grid chia 3 cột: Trái (350px) - Giữa (Tự động) - Phải (350px) */
 	display: grid !important;
-	grid-template-columns: 350px 1fr 350px !important;
+	grid-template-columns: 360px 1fr 360px !important; /* Tăng nhẹ độ rộng cột để chứa chữ to */
 	gap: 30px !important;
 	background: transparent !important;
 	overflow: hidden !important;
 }
 
-/* 2. RESET TOÀN BỘ CÁC KHỐI CON (Xóa bỏ width/height cứng từ _base.css) */
 #status .section-container {
 	margin: 0 !important;
 	width: 100% !important;
@@ -158,7 +158,6 @@ export default {
 	flex-direction: column !important;
 }
 
-/* 3. CĂN CHỈNH NỘI DUNG BÊN TRONG CÁC KHỐI */
 #status .section-content-container {
 	flex: 1 !important;
 	height: auto !important;
@@ -167,7 +166,6 @@ export default {
 	overflow: hidden !important;
 }
 
-/* Ép các list-container bên trong cuộn thay vì phình to */
 #status .mission-list-container,
 #status .reserves-list-container,
 #status .clocks-list-container,
@@ -178,14 +176,6 @@ export default {
 	overflow-y: auto !important;
 }
 
-/* Xóa margin thừa của markdown */
-#status .markdown {
-	margin: 0 !important;
-	padding: 1.5em !important;
-	border-bottom: none !important;
-}
-
-/* 4. XỬ LÝ RIÊNG CHO CỘT BÊN PHẢI (Reserves & Clocks) */
 #status .side-panels-wrapper {
 	display: flex !important;
 	flex-direction: column !important;
@@ -195,18 +185,91 @@ export default {
 }
 
 #status .side-panels-wrapper .section-container {
-	flex: 1 !important; /* Chia đều chiều cao trên dưới */
+	flex: 1 !important;
 	height: auto !important;
 }
 
-/* Responsive: Nếu màn hình nhỏ quá thì tự động chuyển thành 1 cột dọc */
+/* ========================================= */
+/* 2. TĂNG CỠ CHỮ (TYPOGRAPHY)               */
+/* ========================================= */
+
+/* Tiêu đề các khối (MISSION LOG, CURRENT ASSIGNMENT...) */
+#status .section-header h1 {
+	font-size: 32px !important; /* Tăng từ 26px */
+	letter-spacing: 0.12em !important;
+}
+
+/* Nội dung Markdown (Current Assignment) */
+#status :deep(.markdown) {
+	font-size: 18px !important; /* Tăng từ 16px */
+	line-height: 1.6 !important;
+	padding: 1.5em !important;
+	border-bottom: none !important;
+}
+#status :deep(.markdown p) {
+	font-size: 18px !important;
+	margin-bottom: 1em !important;
+}
+#status :deep(.markdown h1) {
+	font-size: 14px !important; /* Tăng từ 10px */
+	letter-spacing: 3.5px !important;
+}
+#status :deep(.markdown h2) {
+	font-size: 22px !important; /* Tăng từ 18px */
+	margin-bottom: 0.75em !important;
+}
+#status :deep(.markdown li) {
+	font-size: 18px !important;
+	margin-bottom: 0.5em !important;
+}
+
+/* Danh sách Mission (Cột trái) */
+#status :deep(.mission h1) {
+	font-size: 13px !important; /* Tăng từ 10px */
+	letter-spacing: 3.5px !important;
+}
+#status :deep(.mission h2) {
+	font-size: 22px !important; /* Tăng từ 18px */
+}
+#status :deep(.mission .status) {
+	font-size: 14px !important; /* Tăng từ 12px */
+	padding: 0.8em !important;
+	width: 160px !important; /* Nới rộng ô trạng thái để chữ không bị rớt dòng */
+}
+
+/* Danh sách Reserves (Cột phải trên) */
+#status :deep(.reserve .name h1) {
+	font-size: 13px !important;
+	letter-spacing: 3.5px !important;
+}
+#status :deep(.reserve .name h2) {
+	font-size: 22px !important;
+}
+#status :deep(.reserve .description) {
+	font-size: 18px !important;
+	line-height: 1.5 !important;
+}
+
+/* Danh sách Clocks (Cột phải dưới) */
+#status :deep(.clock-title) {
+	font-size: 20px !important; /* Tăng từ 18px */
+}
+#status :deep(.clock-subtitle) {
+	font-size: 13px !important;
+	letter-spacing: 3.5px !important;
+}
+#status :deep(.clock-summary) {
+	font-size: 16px !important;
+}
+
+/* Responsive cho màn hình nhỏ */
 @media (max-width: 1200px) {
 	#status.status-layout {
 		grid-template-columns: 1fr !important;
 		overflow-y: auto !important;
 	}
 	#status .section-container {
-		height: 500px !important; /* Trả lại chiều cao cố định cho dễ xem */
+		height: 500px !important;
 	}
 }
 </style>
