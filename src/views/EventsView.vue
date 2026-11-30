@@ -76,13 +76,16 @@ export default {
 <style scoped>
 .combat-logs {
 	--log-line: rgb(125 187 187 / 35%);
-	--combat-inset: 1.25rem;
-	width: min(92rem, calc(100vw - 114px));
-	/* Chống tràn Foundry: dùng max-height thay vì height cố định */
-	max-height: calc(100vh - 200px);
+	--combat-inset: 1.5rem;
+	
+	/* Phủ kín container cha */
+	width: 100%;
+	height: 100%;
+	padding: clamp(1rem, 2vw, 2rem);
+	box-sizing: border-box;
+	
 	display: flex;
 	flex-direction: column;
-	margin: clamp(1rem, 3vw, 3.125rem) 0.75rem 2rem;
 	color: var(--text-location);
 	font-family: "Titillium Web", sans-serif;
 }
@@ -92,7 +95,7 @@ export default {
 	flex-wrap: wrap;
 	align-items: center;
 	gap: 0.75rem 1.25rem;
-	margin-bottom: 0.75rem;
+	margin-bottom: 1rem;
 	flex-shrink: 0;
 }
 
@@ -140,17 +143,17 @@ export default {
 /* ===== LAYOUT ===== */
 .combat-layout {
 	display: flex;
-	gap: 1.25rem;
-	flex: 1;
-	min-height: 0;
+	gap: 1.5rem;
+	flex: 1; /* Tự động giãn hết phần còn lại của màn hình */
+	min-height: 0; /* Bắt buộc để flex child có thể scroll độc lập */
 }
 
 /* ===== CỘT TRÁI ===== */
 .combat-list {
-	flex: 0 0 360px;
+	flex: 0 0 380px; /* Cố định chiều rộng cột trái */
 	display: flex;
 	flex-direction: column;
-	gap: 0.9rem;
+	gap: 1rem;
 	overflow-y: auto;
 	padding-right: 0.5rem;
 	min-height: 0;
@@ -234,7 +237,7 @@ export default {
 
 /* ===== CỘT PHẢI ===== */
 .combat-detail {
-	flex: 1;
+	flex: 1; /* Tự động chiếm phần còn lại */
 	min-width: 0;
 	min-height: 0;
 	display: flex;
@@ -246,7 +249,7 @@ export default {
 }
 
 .detail-header {
-	padding: 1.25rem var(--combat-inset);
+	padding: 1.5rem var(--combat-inset);
 	border-bottom: 1px solid var(--log-line);
 	background: repeating-linear-gradient(135deg, transparent 0 12px, rgb(125 187 187 / 6%) 12px 13px);
 	flex-shrink: 0;
@@ -274,15 +277,16 @@ export default {
 	scrollbar-width: thin;
 }
 
+/* Ghi đè style markdown */
 .detail-content :deep(.combat-brief) {
 	height: auto;
-	padding: 1.25rem var(--combat-inset) 1.5rem;
+	padding: 1.5rem var(--combat-inset) 2rem;
 	border: 0;
 	line-height: 1.6;
 }
 
 .detail-content :deep(.combat-brief h3) {
-	margin: 1.25rem 0 0.5rem;
+	margin: 1.5rem 0 0.5rem;
 	color: var(--primary-color);
 	font-family: "Inconsolata", monospace;
 	font-size: 1rem;
@@ -321,15 +325,8 @@ export default {
 
 /* ===== ANIMATION ===== */
 @keyframes slideInRight {
-	from {
-		opacity: 0;
-		transform: translateX(12px);
-	}
-
-	to {
-		opacity: 1;
-		transform: translateX(0);
-	}
+	from { opacity: 0; transform: translateX(15px); }
+	to { opacity: 1; transform: translateX(0); }
 }
 
 .combat-logs--animated .combat-heading {
@@ -341,14 +338,14 @@ export default {
 }
 
 /* ===== RESPONSIVE ===== */
-@media (max-width: 850px) {
+@media (max-width: 1024px) {
 	.combat-layout {
 		flex-direction: column;
 	}
 
 	.combat-list {
 		flex: 0 0 auto;
-		max-height: 240px;
+		max-height: 250px;
 		width: 100%;
 		padding-right: 0;
 	}
