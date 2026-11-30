@@ -45,6 +45,21 @@ html {
 	overflow: overlay;
 }
 
+html, body {
+	width: 100%;
+	height: 100%;
+	margin: 0;
+	padding: 0;
+	overflow: hidden; /* Chặn scroll toàn trang, chỉ scroll bên trong component */
+}
+
+#app {
+	width: 100vw;
+	height: 100vh;
+	display: flex;
+	flex-direction: column;
+	overflow: hidden !important;
+}
 /* Scroll bar stylings */
 ::-webkit-scrollbar {
 	overflow: overlay;
@@ -321,16 +336,18 @@ div.location-info {
 	-webkit-clip-path: polygon(0 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%);
 }
 
+/* Sửa lại container chứa router-view để nó phủ kín phần còn lại */
 div#router-view-container {
 	position: absolute;
-	top: 95px;
-	left: 90px;
-	/* THÊM CÁC DÒNG DƯỚI ĐÂY ĐỂ CHỐNG TRÀN FOUNDRY */
-	right: 0; 
-	bottom: 0;
+	top: 95px;    /* Chiều cao của Header */
+	left: 90px;   /* Chiều rộng của Sidebar */
+	right: 0;     /* Kéo dài sang mép phải */
+	bottom: 0;    /* Kéo dài xuống mép dưới */
 	width: calc(100vw - 90px);
 	height: calc(100vh - 95px);
-	overflow: hidden; /* Hoặc auto nếu bạn muốn scroll toàn vùng */
+	overflow: auto; /* Cho phép scroll nếu nội dung quá dài */
+	display: flex;
+	flex-direction: column;
 }
 
 div .content-container {
