@@ -325,6 +325,12 @@ div#router-view-container {
 	position: absolute;
 	top: 95px;
 	left: 90px;
+	/* THÊM CÁC DÒNG DƯỚI ĐÂY ĐỂ CHỐNG TRÀN FOUNDRY */
+	right: 0; 
+	bottom: 0;
+	width: calc(100vw - 90px);
+	height: calc(100vh - 95px);
+	overflow: hidden; /* Hoặc auto nếu bạn muốn scroll toàn vùng */
 }
 
 div .content-container {
