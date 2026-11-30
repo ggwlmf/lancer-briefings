@@ -1,6 +1,6 @@
 <template>
 	<div id="status" :class="{ animate: animateView }" :style="{ 'animation-delay': animationDelay }"
-		class="content-container">
+		class="content-container status-layout">
 		<section id="missions" class="section-container" :style="{ 'animation-delay': animationDelay }">
 			<div class="section-header clipped-medium-backward">
 				<img src="/icons/campaign.svg" />
@@ -20,11 +20,10 @@
 				<h1>Current Assignment</h1>
 			</div>
 			<div class="section-content-container">
-				<vue-markdown-it :source="missionMarkdown" class="markdown" />
+				<vue-markdown-it :source="missionMarkdown" class="markdown assignment-markdown" />
 			</div>
 		</section>
 
-		<!-- Thêm class side-panels-wrapper vào div bọc ngoài -->
 		<div class="side-panels-wrapper">
 			<section id="reserves" class="section-container" :style="{ 'animation-delay': animationDelay }">
 				<div class="section-header clipped-medium-backward">
@@ -126,63 +125,88 @@ export default {
 </script>
 
 <style scoped>
-/* 1. Ép khung cha phủ kín màn hình Foundry */
-#status {
+/* 1. PHÁ VỠ GIỚI HẠN THẺ CHA - ÉP PHỦ KÍN MÀN HÌNH */
+#status.status-layout {
 	position: fixed !important;
-	top: 95px !important;
-	left: 90px !important;
+	top: 95px !important;     /* Bằng chiều cao Header */
+	left: 90px !important;    /* Bằng chiều rộng Sidebar */
 	right: 0 !important;
 	bottom: 0 !important;
-	z-index: 100;
-	
-	display: flex !important;
-	flex-direction: row !important;
-	gap: 30px;
-	padding: 30px 40px;
-	box-sizing: border-box;
-	background-color: transparent; /* Để lộ hình nền Vanta phía sau */
-}
-
-/* 2. Đè lại các class từ _base.css, bỏ margin và ép chiều cao 100% */
-#status section.section-container {
-	margin: 0 !important;
-	height: 100% !important;
-	max-height: calc(100vh - 155px) !important; /* Chiều cao tối đa trừ Header + Padding */
-}
-
-/* 3. Phân chia tỷ lệ chiều rộng (Flex-grow) thay vì cố định px */
-#status #missions {
-	flex: 1; /* Tự động giãn nở */
-	width: auto !important;
-	max-width: 400px; /* Không cho quá béo */
-}
-
-#status #assignment {
-	flex: 2; /* Chiếm không gian gấp đôi Mission Log */
-	width: auto !important;
-}
-
-#status .side-panels-wrapper {
-	display: flex;
-	flex-direction: column;
-	flex: 1;
-	width: auto !important;
-	max-width: 400px;
-	gap: 30px;
-}
-
-#status #reserves,
-#status #clocks {
-	flex: 1; /* Chia đều chiều cao trên dưới */
 	width: auto !important;
 	height: auto !important;
+	padding: 30px 40px !important;
 	margin: 0 !important;
+	box-sizing: border-box !important;
+	z-index: 1000 !important;
+	
+	/* Dùng Grid chia 3 cột: Trái (350px) - Giữa (Tự động) - Phải (350px) */
+	display: grid !important;
+	grid-template-columns: 350px 1fr 350px !important;
+	gap: 30px !important;
+	background: transparent !important;
+	overflow: hidden !important;
 }
 
-/* 4. Căn chỉnh lại phần nội dung bên trong để lấp đầy khối */
+/* 2. RESET TOÀN BỘ CÁC KHỐI CON (Xóa bỏ width/height cứng từ _base.css) */
+#status .section-container {
+	margin: 0 !important;
+	width: 100% !important;
+	max-width: none !important;
+	height: 100% !important;
+	max-height: none !important;
+	display: flex !important;
+	flex-direction: column !important;
+}
+
+/* 3. CĂN CHỈNH NỘI DUNG BÊN TRONG CÁC KHỐI */
 #status .section-content-container {
-	flex: 1;
-	display: flex;
-	flex-direction: column;
+	flex: 1 !important;
+	height: auto !important;
+	display: flex !important;
+	flex-direction: column !important;
+	overflow: hidden !important;
+}
+
+/* Ép các list-container bên trong cuộn thay vì phình to */
+#status .mission-list-container,
+#status .reserves-list-container,
+#status .clocks-list-container,
+#status .markdown {
+	flex: 1 !important;
+	height: auto !important;
+	max-height: none !important;
+	overflow-y: auto !important;
+}
+
+/* Xóa margin thừa của markdown */
+#status .markdown {
+	margin: 0 !important;
+	padding: 1.5em !important;
+	border-bottom: none !important;
+}
+
+/* 4. XỬ LÝ RIÊNG CHO CỘT BÊN PHẢI (Reserves & Clocks) */
+#status .side-panels-wrapper {
+	display: flex !important;
+	flex-direction: column !important;
+	gap: 30px !important;
+	height: 100% !important;
+	width: 100% !important;
+}
+
+#status .side-panels-wrapper .section-container {
+	flex: 1 !important; /* Chia đều chiều cao trên dưới */
+	height: auto !important;
+}
+
+/* Responsive: Nếu màn hình nhỏ quá thì tự động chuyển thành 1 cột dọc */
+@media (max-width: 1200px) {
+	#status.status-layout {
+		grid-template-columns: 1fr !important;
+		overflow-y: auto !important;
+	}
+	#status .section-container {
+		height: 500px !important; /* Trả lại chiều cao cố định cho dễ xem */
+	}
 }
 </style>
